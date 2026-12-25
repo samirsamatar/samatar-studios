@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Samatar Studios</title>
+<meta name="description" content="Walk through Samatar Studios: a front door, three rooms, and the portraits, brands and travel photographs on the walls.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0c12">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/shrikhand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/bitter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Shrikhand";src:url(fonts/shrikhand-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Bitter";src:url(fonts/bitter-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Bitter";src:url(fonts/bitter-latin-600-normal.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Bitter";src:url(fonts/bitter-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+
+/* One stage fills the screen. A few plain words and buttons sit on its edges, and nothing ever covers a photograph. */
+:root {
+  color-scheme: dark;
+  --night: #0a0c12; --ink: #200603; --paper: #f4ede2; --soft: rgba(244, 237, 226, .78); --line: rgba(244, 237, 226, .34);
+  --display: "Shrikhand", Georgia, serif; --text: "Bitter", Georgia, serif;
+  --gl: max(22px, env(safe-area-inset-left, 0px)); --gr: max(22px, env(safe-area-inset-right, 0px)); --gt: env(safe-area-inset-top, 0px); --gb: env(safe-area-inset-bottom, 0px);
+  --ease: cubic-bezier(.22, .7, .2, 1);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--night); height: 100%; }
+body { margin: 0; min-height: 100%; background: var(--night); color: var(--paper); font: 400 16px/1.45 var(--text); overflow: hidden; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--paper); outline-offset: 4px; }
+.sheet :focus-visible { outline-color: var(--ink); }
+#stage:focus-visible { outline: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+#stage { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+#shade { position: fixed; left: 0; right: 0; bottom: 0; height: 190px; pointer-events: none; background: linear-gradient(to top, rgba(8, 3, 4, .62), rgba(8, 3, 4, .3) 45%, rgba(8, 3, 4, 0)); opacity: 0; transition: opacity .6s; }
+body[data-mode="room"] #shade { opacity: 1; }
+body[data-mode="intro"] #shade { opacity: .55; }
+body.focused[data-mode="room"] #shade { opacity: .6; }
+body.near[data-mode="room"] #shade { opacity: 0; }
+#veil { position: fixed; inset: 0; background: var(--night); opacity: 0; pointer-events: none; transition: opacity .3s ease; display: grid; place-items: center; }
+#veil.on, body:not(.ready) #veil { opacity: 1; }
+body:not(.ready) #veil::after { content: ""; width: 120px; height: 2px; background: linear-gradient(var(--paper), var(--paper)) 0 / calc(var(--load, 0) * 100%) 100% no-repeat rgba(244, 237, 226, .18); transition: background-size .3s; }
+body.ready #veil { transition-duration: .32s; }
+#loadbar { position: fixed; top: 0; left: 0; right: 0; height: 2px; overflow: hidden; pointer-events: none; }
+#loadbar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 30%; background: var(--paper); animation: slide 1.2s linear infinite; }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(440%); } }
+@keyframes come { from { opacity: 0; } to { opacity: 1; } }
+
+/* top */
+.bar { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: calc(var(--gt) + 16px) var(--gr) 10px var(--gl); pointer-events: none; text-shadow: 0 1px 14px rgba(0, 0, 0, .5); transition: opacity .4s; }
+.bar > * { pointer-events: auto; }
+.wordmark { font-family: var(--display); font-size: 24px; line-height: 1.3; min-height: 44px; }
+body[data-mode="intro"] .wordmark, body[data-mode="boot"] .wordmark { visibility: hidden; }
+#nav { display: flex; gap: 0 28px; }
+#nav button { min-height: 44px; font-size: 16px; color: var(--soft); background: linear-gradient(currentColor, currentColor) 0 72% / 0 1px no-repeat; transition: background-size .35s var(--ease), color .2s; }
+#nav button:hover, #nav [aria-current] { color: var(--paper); background-size: 100% 1px; }
+
+/* bottom */
+.foot { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 var(--gr) calc(var(--gb) + 24px) var(--gl); pointer-events: none; animation: come .7s ease both; }
+.foot button { pointer-events: auto; }
+.hint { margin: 0; text-align: center; white-space: nowrap; color: var(--soft); font-size: 15px; text-shadow: 0 1px 10px rgba(0, 0, 0, .6); }
+.btn { min-height: 48px; padding: 0 24px; font-weight: 600; font-size: 16px; white-space: nowrap; border-radius: 2px; transition: background-color .2s, border-color .2s; }
+.btn.full { background: var(--paper); color: var(--ink); }
+.btn.full:hover { background: #fff; }
+.btn.line { border: 1px solid var(--line); background: rgba(20, 5, 6, .55); }
+.btn.line:hover { border-color: var(--paper); }
+#intro, #foyerUi { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+#intro { flex-direction: row; justify-content: space-between; align-items: center; }
+#chips { display: none; justify-content: center; gap: 4px; }
+body.narrow #chips { display: flex; }
+#chips button { font-family: var(--display); font-size: 22px; min-height: 48px; padding: 0 13px 3px; color: var(--soft); border-bottom: 2px solid transparent; text-shadow: 0 1px 10px rgba(0, 0, 0, .5); }
+#chips [aria-pressed="true"] { color: var(--paper); border-color: var(--paper); }
+
+#roomUi { display: grid; grid-template-columns: minmax(190px, 1fr) minmax(0, min(520px, 38vw)) minmax(190px, 1fr); align-items: end; gap: 24px; }
+#caption { grid-column: 1; min-width: 0; text-shadow: 0 1px 16px rgba(0, 0, 0, .7); }
+#capTitle { display: block; font-family: var(--display); font-size: clamp(26px, 2.5vw, 38px); line-height: 1.1; text-wrap: balance; }
+#count { display: block; margin-top: 4px; color: var(--soft); }
+.mid { grid-column: 2; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.end { grid-column: 3; display: flex; justify-content: flex-end; }
+#ticks { display: flex; justify-content: center; width: 100%; pointer-events: auto; }
+.tick { flex: 0 1 26px; min-width: 9px; height: 44px; position: relative; }
+.tick::after { content: ""; position: absolute; left: 3px; right: 3px; top: 21px; height: 2px; background: var(--line); transition: background-color .25s, transform .3s var(--ease); }
+.tick:hover::after { background: var(--paper); }
+.tick[aria-current="true"]::after { background: var(--paper); transform: scaleY(2.4); }
+body.focused #roomUi { visibility: hidden; }
+
+/* one picture: its name to the left, the controls to the right, the photograph clear between them */
+#panel { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 var(--gr) calc(var(--gb) + 24px) var(--gl); display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; pointer-events: none; animation: come .6s ease .15s both; text-shadow: 0 1px 16px rgba(0, 0, 0, .8); }
+#panel button { pointer-events: auto; }
+#panelName { margin: 0; font: 400 clamp(28px, 2.9vw, 50px)/1.06 var(--display); max-width: 21vw; text-wrap: balance; overflow-wrap: break-word; }
+#panelCount { margin: 6px 0 0; color: var(--soft); }
+.tools { display: flex; align-items: center; gap: 8px; }
+.round { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: rgba(20, 5, 6, .55); display: grid; place-items: center; transition: border-color .2s; }
+.round:hover { border-color: var(--paper); }
+.round svg { width: 20px; height: 20px; }
+.round:disabled { opacity: .3; cursor: default; border-color: var(--line); }
+#panelClose { position: fixed; top: calc(var(--gt) + 14px); right: var(--gr); }
+body.focused .bar { visibility: hidden; }
+.slim { display: none; }
+body.near #panelName, body.near #panelCount { opacity: 0; transition: opacity .4s; }
+
+/* contact */
+#contact { position: fixed; inset: 0; background: rgba(6, 2, 3, .66); display: grid; place-items: center; padding: 20px; animation: come .3s ease both; }
+.sheet { position: relative; background: var(--paper); color: var(--ink); width: min(520px, 100%); padding: 34px 34px 26px; box-shadow: 0 30px 90px rgba(0, 0, 0, .5); }
+.sheet h2 { margin: 0 0 20px; font: 400 44px/1 var(--display); }
+.x { position: absolute; top: 14px; right: 14px; width: 48px; height: 48px; display: grid; place-items: center; }
+.x svg { width: 22px; height: 22px; }
+.reach { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; border-top: 1px solid rgba(32, 6, 3, .2); padding: 14px 0; }
+.reach a { font-weight: 600; font-size: 19px; text-decoration: none; overflow-wrap: anywhere; }
+.reach a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.reach span { grid-column: 1; opacity: .75; font-size: 15px; }
+#mailCopy { grid-row: 1 / span 2; grid-column: 2; min-height: 44px; padding: 0 16px; border: 1px solid rgba(32, 6, 3, .35); font-weight: 600; font-size: 15px; }
+#mailCopy:hover { border-color: var(--ink); }
+#toast { position: fixed; left: 50%; bottom: calc(var(--gb) + 110px); transform: translateX(-50%); background: var(--paper); color: var(--ink); padding: 12px 18px; max-width: calc(100% - 40px); }
+
+/* narrow screens */
+@media (max-width: 759px) {
+  :root { --gl: max(18px, env(safe-area-inset-left, 0px)); --gr: max(18px, env(safe-area-inset-right, 0px)); }
+  .wordmark { font-size: 22px; } .wide { display: none; } .slim { display: inline; }
+  #nav [data-go] { display: none; }
+  .foot { padding-bottom: calc(var(--gb) + 14px); }
+  #intro { flex-direction: column; gap: 8px; padding-bottom: calc(var(--gb) + 20px); }
+  #intro .btn { order: -1; }
+  #roomUi { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; }
+  #roomUi.at-door #caption { display: none; }
+  #caption { grid-column: 1; }
+  .end { grid-column: 2; grid-row: 1; }
+  .mid { grid-column: 1 / -1; grid-row: 2; gap: 2px; }
+  #roomUi.at-door .mid { grid-row: 1 / span 2; }
+  #roomUi.at-door .mid { grid-row: 1; } #roomUi.at-door .end { grid-row: 1; grid-column: 1 / -1; justify-content: flex-end; }
+  #roomUi.at-door #doorUi { align-self: flex-start; }
+  #roomHint { font-size: 14px; }
+  #capTitle { font-size: 27px; }
+  .btn { min-height: 46px; padding: 0 18px; }
+  #panel { align-items: center; gap: 12px; padding-top: 14px; padding-bottom: calc(var(--gb) + 16px); }
+  #panelName { font-size: 27px; max-width: none; }
+  #panelCount { margin-top: 0; font-size: 15px; }
+  #closer { display: none; }
+  .sheet { padding: 28px 22px 16px; }
+  .reach a { font-size: 17px; }
+}
+@media (max-width: 1100px) { body[data-mode="intro"] #nav [data-go] { display: none; } }
+body.narrow #panelName { max-width: none; }
+@media (min-width: 760px) and (max-height: 460px) { #capTitle { white-space: nowrap; } #roomUi { align-items: center; } #panelName { font-size: 28px; } #capTitle { font-size: 21px; } .foot, #panel { padding-bottom: calc(var(--gb) + 12px); } #shade { height: 120px; } }
+
+/* without WebGL: the same photographs as a page */
+#plain { position: fixed; inset: 0; overflow: auto; background: #38101a; padding: calc(var(--gt) + 40px) var(--gr) 60px var(--gl); }
+#plain h1 { font: 400 clamp(44px, 9vw, 110px)/1 var(--display); margin: 0 0 16px; }
+#plain h2 { font: 400 clamp(32px, 5vw, 56px)/1 var(--display); margin: 60px 0 20px; }
+#plain h3 { font-size: 19px; margin: 30px 0 12px; }
+.plain-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(44%, 240px), 1fr)); gap: 20px 14px; align-items: end; }
+.plain-grid figure { margin: 0; } .plain-grid img { width: 100%; display: block; } .plain-grid figcaption { margin-top: 8px; }
+body[data-mode="plain"] :is(#stage, .bar, #veil, #shade) { display: none; }
+
+@media (prefers-reduced-motion: reduce) { .foot, #panel, #contact { animation: none; } #loadbar::after { animation-duration: 3s; } }
+</style>
+</head>
+<body data-mode="boot">
+<canvas id="stage" aria-label="A walk through the Samatar Studios gallery. Use the arrow keys to walk and Enter to open a picture or a door." role="application" tabindex="0"></canvas>
+<div id="shade"></div>
+
+<header class="bar">
+  <button class="wordmark" id="home" type="button" aria-label="Samatar Studios, back to the street">Samatar Studios</button>
+  <nav id="nav" aria-label="Rooms">
+    <button type="button" data-go="0">Portraits</button>
+    <button type="button" data-go="1">Brands</button>
+    <button type="button" data-go="2">Travel</button>
+    <button type="button" id="contactBtn">Contact</button>
+  </nav>
+</header>
+
+<section class="foot" id="intro" hidden>
+  <h1 class="sr">Samatar Studios: portraits, brands and travel photography</h1>
+  <p class="hint" id="introHint">Scroll, or click the door</p>
+  <button class="btn full" id="enter" type="button">Enter the gallery</button>
+</section>
+
+<section class="foot" id="foyerUi" hidden>
+  <div id="chips" role="group" aria-label="Choose a room">
+    <button type="button" data-room="0" aria-pressed="false">portraits</button>
+    <button type="button" data-room="1" aria-pressed="true">brands</button>
+    <button type="button" data-room="2" aria-pressed="false">travel</button>
+  </div>
+  <p class="hint" id="foyerHint">Choose a door</p>
+</section>
+
+<section class="foot" id="roomUi" hidden>
+  <div id="caption" aria-live="polite"><span id="capTitle"></span><span id="count"></span></div>
+  <div class="mid">
+    <p class="hint" id="roomHint">Scroll to walk, drag to look, click a picture</p>
+    <div id="doorUi" hidden><button class="btn full" id="nextRoom" type="button">Next room</button></div>
+    <div id="ticks"></div>
+  </div>
+  <div class="end"><button class="btn line" id="toFoyer" type="button" aria-label="Back to the foyer"><span class="wide">Back to the foyer</span><span class="slim">Foyer</span></button></div>
+</section>
+
+<section id="panel" hidden aria-label="This picture">
+  <div aria-live="polite"><h2 id="panelName"></h2><p id="panelCount"></p></div>
+  <div class="tools">
+    <button class="btn line" id="closer" type="button" aria-pressed="false">Closer</button>
+    <button class="round" id="prev" type="button" aria-label="Previous picture"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+    <button class="round" id="next" type="button" aria-label="Next picture"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m7.500 4 6 6-6 6"/></svg></button>
+  </div>
+  <button class="round" id="panelClose" type="button" aria-label="Back to the room"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m4.500 4.500 11 11m0-11-11 11"/></svg></button>
+</section>
+
+<div id="contact" role="dialog" aria-modal="true" aria-labelledby="contactTitle" hidden>
+  <div class="sheet">
+    <button class="x" type="button" aria-label="Close"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m4 4 12 12m0-12L4 16"/></svg></button>
+    <h2 id="contactTitle">Contact</h2>
+    <div class="reach"><a id="mail"></a><span>Email</span><button id="mailCopy" type="button">Copy</button></div>
+    <div class="reach"><a id="insta" target="_blank" rel="noopener"><span id="instaName" style="all:unset"></span></a><span>Instagram</span></div>
+  </div>
+</div>
+
+<div id="loadbar" hidden></div>
+<div id="toast" hidden role="status"></div>
+<div id="veil"></div>
+
+<main id="plain" hidden>
+  <h1>Samatar Studios</h1>
+  <p>This browser cannot draw the gallery, so here are the photographs on a page.</p>
+</main>
+
+<script src="vendor/three.min.js"></script>
+<script src="pictures.js"></script>
+<script src="letters.js"></script>
+<script src="world.js"></script>
+<script src="gallery.js"></script>
+</body>
+</html>
